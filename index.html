@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Kelora Klassi · Inventory</title>
+<style>
+:root{--bg:#faf7f5;--card:#fff;--ink:#1d1b22;--sub:#6b6575;--line:#ece6e3;--myn:#e8336d;--myn-soft:#fde8ef;--shp-soft:#e3f5ec;--info:#3b6fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#141217;--card:#1e1b23;--ink:#f2eff5;--sub:#a59fb0;--line:#2e2a35;--myn-soft:#3a1a26;--shp-soft:#14301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 56px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin:8px 0 16px}
+.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--myn);font-weight:700}
+h1{margin:2px 0 0;font:400 30px/1.15 Georgia,"Times New Roman",serif}
+.updated{font-size:13px;color:var(--sub)}
+nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px;position:sticky;top:8px;z-index:5;overflow-x:auto}
+nav button{flex:1;min-width:84px;font:inherit;font-weight:600;border:0;background:transparent;color:var(--sub);padding:10px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ink);color:var(--card)}
+section[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi .l{font-size:13px;color:var(--sub)}
+.kpi .v{font:400 30px/1.2 Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--sub);margin-top:2px}
+.kpi.myn{background:var(--myn-soft);border-color:transparent}.kpi.shp{background:var(--shp-soft);border-color:transparent}
+.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:18px}
+.channel{font:inherit;text-align:left;border:0;cursor:pointer;display:block;width:100%;border-radius:18px;padding:20px;color:#fff;transition:transform .15s}
+.channel:hover,.channel:focus-visible{transform:translateY(-2px)}
+.channel:focus-visible{outline:3px solid var(--info)}
+.channel.myn{background:linear-gradient(135deg,#e8336d,#f2765a)}.channel.shp{background:linear-gradient(135deg,#16845a,#2fb980)}
+.channel h2{margin:0 0 12px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.channel h2 span{font-size:13px;font-weight:600;opacity:.9}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cgrid div{background:rgba(255,255,255,.16);border-radius:12px;padding:10px}
+.cgrid b{display:block;font:400 22px/1.2 Georgia,serif}
+.cgrid small{font-size:12px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p.note{margin:0 0 12px;font-size:13px;color:var(--sub)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip .n{opacity:.6;margin-left:6px}
+input[type=search]{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 12px;min-width:180px;flex:1;max-width:320px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--sub);font-weight:600}
+td.r,th.r{text-align:right}
+tbody tr:hover{background:rgba(127,127,127,.06)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.p-ok{background:#dff3e8;color:#14724c}.p-warn{background:#fdf0d6;color:#8a5a00}.p-bad{background:#fde1e4;color:#a51d2d}.p-info{background:#e2ebfb;color:#2552a8}.p-grey{background:#ecebef;color:#5c5766}.p-vio{background:#efe6fd;color:#5b2fb0}
+.sku{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.prod{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.prod.out{border-color:#dc3545;background:linear-gradient(0deg,rgba(220,53,69,.07),rgba(220,53,69,.07)),var(--card)}
+.prod .t{font-weight:700;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.prod .m{font-size:13px;color:var(--sub);margin:2px 0 10px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sz{min-width:52px;text-align:center;border-radius:10px;padding:5px 6px;font-size:13px;font-weight:700}
+.sz small{display:block;font-size:11px;font-weight:500;opacity:.85}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.bar .h span:last-child{color:var(--sub);white-space:nowrap}
+.track{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:18px}
+.two .card{margin-bottom:0}
+.scrolly{max-height:430px;overflow-y:auto;padding-right:4px}
+.alert{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.alert:last-child{border-bottom:0}
+.empty{color:var(--sub);font-size:14px;padding:8px 0}
+.err{background:#fde1e4;color:#a51d2d;border-radius:12px;padding:14px;margin-bottom:16px}
+footer{font-size:12px;color:var(--sub);margin-top:24px;line-height:1.6}
+#lock{max-width:380px;margin:12vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+#lock h2{margin:6px 0 4px;font:400 26px/1.2 Georgia,serif}
+#lock p{color:var(--sub);font-size:14px;margin:0 0 18px}
+#lock input{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+#lock button{width:100%;font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px;background:var(--myn);color:#fff;cursor:pointer}
+#lock button[disabled]{opacity:.6;cursor:wait}
+#lock .bad{color:#a51d2d;font-size:13px;margin:10px 0 0;min-height:1em}
+.lockbtn{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:4px 12px;cursor:pointer;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="lock"><div class="brand">Kelora Klassi</div><h2>Private dashboard</h2><p>Enter the team password to see stock and sales.</p><input type="password" id="pw" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="button" id="unlock">Unlock</button><div class="bad" id="pw-err" role="alert"></div></div>
+<div class="wrap" id="app" hidden>
+<header>
+  <div><div class="brand">Kelora Klassi</div><h1>Inventory &amp; sales</h1></div>
+  <div class="updated">Numbers as of <b id="updated">—</b><button type="button" class="lockbtn" id="relock">Lock</button></div>
+</header>
+<div id="err" class="err" hidden>The numbers could not be loaded. Refresh the page in a minute.</div>
+<nav role="tablist">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="myntra" aria-selected="false">Myntra</button>
+  <button role="tab" data-tab="shopify" aria-selected="false">Shopify</button>
+  <button role="tab" data-tab="stock" aria-selected="false">Stock</button>
+</nav>
+
+<section id="overview">
+  <div class="kpis" id="ov-kpis"></div>
+  <div class="channels">
+    <button class="channel myn" data-go="myntra"><h2>Myntra <span>See all orders →</span></h2><div class="cgrid" id="ov-myn"></div></button>
+    <button class="channel shp" data-go="shopify"><h2>Shopify <span>See all orders →</span></h2><div class="cgrid" id="ov-shp"></div></button>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Needs restocking</h3><p class="note">Sizes that are sold out or down to 1–2 pieces.</p><div id="ov-alerts" class="scrolly"></div></div>
+    <div class="card"><h3>Best sellers</h3><p class="note">Pieces sold on Myntra and Shopify, returns left out.</p><div class="bars" id="ov-best"></div></div>
+  </div>
+  <div class="card"><h3>Gifted to influencers</h3><p class="note">From the influencer tab of the orders sheet.</p><div id="ov-infl"></div></div>
+</section>
+
+<section id="myntra" hidden>
+  <div class="kpis" id="my-kpis"></div>
+  <div class="card">
+    <h3>All Myntra orders</h3>
+    <p class="note">Live from your Myntra partner portal. Order value is the seller price Myntra records; payout is what Myntra pays you after its fees. Sizes come from your orders sheet.</p>
+    <div class="tools"><div id="my-chips" class="tools" style="margin:0"></div><input type="search" id="my-search" placeholder="Search product or size"></div>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th>Size</th><th>Status</th><th class="r">Order value</th><th class="r">Payout</th><th>Payment</th></tr></thead><tbody id="my-rows"></tbody></table></div>
+  </div>
+  <div class="card"><h3>Payments received from Myntra</h3><p class="note">Amounts Myntra settled on kept orders, by settlement date. Charges Myntra deducts for returns are not taken off here.</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th class="r">Amount</th></tr></thead><tbody id="my-paid"></tbody></table></div></div>
+</section>
+
+<section id="shopify" hidden>
+  <div class="kpis" id="sh-kpis"></div>
+  <div class="card"><h3>All Shopify orders</h3><p class="note">Orders placed on keloraklassi.com.</p>
+    <div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th>Product</th><th>Size</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody id="sh-rows"></tbody></table></div></div>
+</section>
+
+<section id="stock" hidden>
+  <div class="kpis" id="st-kpis"></div>
+  <div class="card"><h3>Stock by product</h3><p class="note">Green 3+ pieces · amber 1–2 · red sold out.</p>
+    <div class="tools" id="st-chips"></div><div class="grid" id="st-grid"></div></div>
+</section>
+
+<footer>Private, view-only Kelora Klassi dashboard. Courier tracking numbers and order IDs are never stored here. Stock and Shopify orders come from Shopify; Myntra orders and payments come from the Myntra partner portal; influencer gifts come from the orders sheet.</footer>
+</div>
+
+<script>
+(function(){
+var D=null, state={myn:'All',q:'',stock:'All'};
+function INR(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function fill(box,kids){box.replaceChildren.apply(box,kids);}
+function kpi(box,items){fill(box,items.map(function(k){var d=el('div','kpi'+(k.c?' '+k.c:''));d.append(el('div','l',k.l),el('div','v',k.v),el('div','s',k.s||''));return d;}));}
+function sold(o){return ['Returned','Returned to origin','Cancelled'].indexOf(o[4])<0;}
+function sum(list,f){return list.reduce(function(s,x){return s+(f(x)||0);},0);}
+function qty(p){return Object.keys(p[3]).map(function(k){return p[3][k];});}
+var PILL={'Delivered':'p-ok','Exchange':'p-vio','Returned':'p-bad','Returned to origin':'p-bad','Cancelled':'p-bad','On the way':'p-info','Settled':'p-ok','Pending':'p-grey','Reversed':'p-bad'};
+function pill(t,cls){return el('span','pill '+(cls||PILL[t]||'p-grey'),t);}
+
+function calc(){
+  var m=D.myntra, ms=m.filter(sold), ss=D.shopify.filter(function(o){return o[5]!=='Cancelled';});
+  D.c={
+    m:{orders:m.length,sold:ms.length,value:sum(ms,function(o){return o[5];}),payout:sum(ms,function(o){return o[6];}),
+       received:sum(D.myntraPaid,function(p){return p[1];}),
+       exchange:m.filter(function(o){return o[4]==='Exchange';}).length,
+       returned:m.filter(function(o){return !sold(o);}).length,
+       transit:m.filter(function(o){return o[4]==='On the way';}).length},
+    s:{orders:D.shopify.length,sold:ss.length,value:sum(ss,function(o){return o[4];}),cancelled:D.shopify.length-ss.length,
+       received:sum(D.shopify.filter(function(o){return /^Paid/.test(o[5]);}),function(o){return o[4];})},
+    pieces:sum(D.stock,function(p){return sum(qty(p),function(x){return x;});})
+  };
+}
+
+function overview(){
+  var c=D.c;
+  kpi($('ov-kpis'),[
+    {l:'In stock',v:c.pieces.toLocaleString('en-IN'),s:'pieces across all products'},
+    {l:'Pieces sold',v:String(c.m.sold+c.s.sold),s:'Myntra '+c.m.sold+' · Shopify '+c.s.sold},
+    {l:'Order value',v:INR(c.m.value+c.s.value),s:'returns and cancellations left out'},
+    {l:'Money received',v:INR(c.m.received+c.s.received),s:'Myntra '+INR(c.m.received)+' · Shopify '+INR(c.s.received)}
+  ]);
+  function mini(box,items){fill(box,items.map(function(i){var d=el('div');d.append(el('b',null,i[0]),el('small',null,i[1]));return d;}));}
+  mini($('ov-myn'),[[String(c.m.sold),'pieces sold'],[INR(c.m.value),'order value'],[INR(c.m.received),'received'],[String(c.m.transit),'on the way'],[String(c.m.exchange),'exchanges'],[String(c.m.returned),'returned']]);
+  mini($('ov-shp'),[[String(c.s.sold),'pieces sold'],[INR(c.s.value),'order value'],[INR(c.s.received),'received'],[String(c.s.orders),'orders'],[String(c.s.cancelled),'cancelled'],['0','returned']]);
+  var alerts=[];
+  D.stock.forEach(function(p){if(p[1]!=='A')return;Object.keys(p[3]).forEach(function(k){if(p[3][k]<=2)alerts.push([p[0],k,p[3][k]]);});});
+  alerts.sort(function(a,b){return a[2]-b[2];});
+  fill($('ov-alerts'),alerts.length?alerts.map(function(a){var r=el('div','alert');r.append(el('span',null,a[0]+' · '+a[1]),pill(a[2]<=0?'Sold out':a[2]+' left',a[2]<=0?'p-bad':'p-warn'));return r;}):[el('div','empty','Every size has 3 or more pieces.')]);
+  var t={};
+  D.myntra.filter(sold).forEach(function(o){t[o[3]]=(t[o[3]]||0)+1;});
+  D.shopify.filter(function(o){return o[5]!=='Cancelled';}).forEach(function(o){t[o[2]]=(t[o[2]]||0)+1;});
+  var best=Object.keys(t).map(function(k){return [k,t[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,6);
+  var max=best.length?best[0][1]:1, col=['#e8336d','#f2765a','#d98a05','#1f9d6b','#3b6fd8','#7b4fd6'];
+  fill($('ov-best'),best.map(function(b,i){var r=el('div','bar'),h=el('div','h'),tr=el('div','track'),f=el('i');h.append(el('span',null,b[0]),el('span',null,b[1]+' sold'));f.style.width=(b[1]/max*100)+'%';f.style.background=col[i%col.length];tr.append(f);r.append(h,tr);return r;}));
+  fill($('ov-infl'),D.influencers.length?D.influencers.map(function(x){var r=el('div','alert');r.append(el('span',null,x[0]),pill('Size '+x[1],'p-vio'));return r;}):[el('div','empty','Nothing gifted yet.')]);
+}
+
+function myntra(){
+  var c=D.c.m;
+  kpi($('my-kpis'),[
+    {l:'Orders',v:String(c.orders),s:c.transit+' still on the way',c:'myn'},
+    {l:'Pieces sold',v:String(c.sold),s:'returns and cancellations left out',c:'myn'},
+    {l:'Exchanges',v:String(c.exchange),s:'size or product swapped'},
+    {l:'Returned / cancelled',v:String(c.returned),s:'includes returned to origin'},
+    {l:'Order value',v:INR(c.value),s:'delivered orders, seller price'},
+    {l:'Expected payout',v:INR(c.payout),s:'after Myntra fees'},
+    {l:'Received',v:INR(c.received),s:'settled on kept orders'},
+    {l:'Still to receive',v:INR(Math.max(c.payout-c.received,0)),s:'expected payout minus received'}
+  ]);
+  var n={All:D.myntra.length};
+  D.myntra.forEach(function(o){n[o[4]]=(n[o[4]]||0)+1;});
+  fill($('my-chips'),['All','Delivered','On the way','Exchange','Returned','Returned to origin','Cancelled'].filter(function(k){return n[k];}).map(function(k){var b=el('button','chip',k);b.type='button';b.setAttribute('aria-pressed',state.myn===k?'true':'false');b.append(el('span','n',String(n[k])));b.onclick=function(){state.myn=k;myntra();};return b;}));
+  var q=state.q.toLowerCase();
+  var rows=D.myntra.slice().reverse().filter(function(o){return (state.myn==='All'||o[4]===state.myn)&&(!q||(o[3]+' '+o[2]).toLowerCase().indexOf(q)>=0);});
+  if(!rows.length){var tr=el('tr'),td=el('td','empty','No orders match.');td.colSpan=7;tr.append(td);fill($('my-rows'),[tr]);}
+  else fill($('my-rows'),rows.map(function(o){var tr=el('tr'),s=el('td'),p=el('td');s.append(pill(o[4]));p.append(pill(o[7]));tr.append(el('td',null,o[0]),el('td',null,o[3]),el('td',null,o[2]),s,el('td','r',o[5]?INR(o[5]):'—'),el('td','r',o[6]?INR(o[6]):'—'),p);return tr;}));
+  var pr=D.myntraPaid.slice().reverse().map(function(p){var tr=el('tr');tr.append(el('td',null,p[0]),el('td','r',INR(p[1])));return tr;});
+  var tot=el('tr');tot.style.fontWeight='700';tot.append(el('td',null,'Total received'),el('td','r',INR(c.received)));pr.push(tot);
+  fill($('my-paid'),pr);
+}
+
+function shopify(){
+  var c=D.c.s;
+  kpi($('sh-kpis'),[
+    {l:'Orders',v:String(c.orders),s:'all time',c:'shp'},
+    {l:'Pieces sold',v:String(c.sold),s:'cancelled orders left out',c:'shp'},
+    {l:'Cancelled',v:String(c.cancelled),s:'not counted as sold'},
+    {l:'Order value',v:INR(c.value),s:'orders not cancelled'},
+    {l:'Received',v:INR(c.received),s:'payments captured'}
+  ]);
+  fill($('sh-rows'),D.shopify.map(function(o){var tr=el('tr'),s=el('td');s.append(pill(o[5],o[5]==='Cancelled'?'p-bad':/not shipped/.test(o[5])?'p-warn':'p-ok'));tr.append(el('td','sku',o[0]),el('td',null,o[1]),el('td',null,o[2]),el('td',null,o[3]),el('td','r',INR(o[4])),s);return tr;}));
+}
+
+function stock(){
+  var all=D.stock, out=0, low=0;
+  all.forEach(function(p){qty(p).forEach(function(x){if(x<=0)out++;else if(x<=2)low++;});});
+  var gone=all.filter(function(p){return qty(p).every(function(x){return x<=0;});}).length;
+  kpi($('st-kpis'),[
+    {l:'Pieces in stock',v:D.c.pieces.toLocaleString('en-IN'),s:all.length+' products'},
+    {l:'Sold-out sizes',v:String(out),s:'0 pieces left'},
+    {l:'Low sizes',v:String(low),s:'1–2 pieces left'},
+    {l:'Fully out of stock',v:String(gone),s:'products with no sizes left'}
+  ]);
+  fill($('st-chips'),[['All','All products'],['Low','Low or sold out'],['Out','Fully out of stock']].map(function(o){var b=el('button','chip',o[1]);b.type='button';b.setAttribute('aria-pressed',state.stock===o[0]?'true':'false');b.onclick=function(){state.stock=o[0];stock();};return b;}));
+  var list=all.filter(function(p){var q=qty(p);if(state.stock==='Out')return q.every(function(x){return x<=0;});if(state.stock==='Low')return q.some(function(x){return x<=2;});return true;});
+  if(!list.length){fill($('st-grid'),[el('div','empty',state.stock==='Out'?'No product is fully out of stock.':'No products to show.')]);return;}
+  fill($('st-grid'),list.map(function(p){
+    var total=sum(qty(p),function(x){return x;}), d=el('div','prod'+(total<=0?' out':'')), t=el('div','t'), s=el('div','sizes');
+    t.append(el('span',null,p[0]),total<=0?pill('Out of stock – all sizes','p-bad'):pill(total+' pcs',total<=4?'p-warn':'p-ok'));
+    d.append(t,el('div','m',INR(p[2])+(p[1]==='D'?' · draft, not on sale':'')));
+    Object.keys(p[3]).forEach(function(k){var x=p[3][k],z=el('div','sz '+(x<=0?'p-bad':x<=2?'p-warn':'p-ok'),k);z.append(el('small',null,x<=0?'sold out':x+' left'));s.append(z);});
+    d.append(s);return d;
+  }));
+}
+
+function show(tab){
+  document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false');});
+  document.querySelectorAll('section').forEach(function(s){s.hidden=s.id!==tab;});
+  if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.tab);};});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go);};});
+$('my-search').oninput=function(e){state.q=e.target.value;if(D)myntra();};
+
+function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function decrypt(pass,box){
+  return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(box.salt),iterations:box.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  }).then(function(key){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(box.iv)},key,b64(box.ct));})
+    .then(function(buf){return JSON.parse(new TextDecoder().decode(buf));});
+}
+function render(d){
+  D=d;calc();
+  $('updated').textContent=new Date(d.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' IST';
+  overview();myntra();shopify();stock();
+  $('lock').hidden=true;$('app').hidden=false;
+  var h=location.hash.slice(1);if(['myntra','shopify','stock'].indexOf(h)>=0)show(h);
+}
+function unlock(){
+  var pass=$('pw').value, btn=$('unlock');
+  if(!pass){$('pw-err').textContent='Enter the password.';return;}
+  btn.disabled=true;btn.textContent='Unlocking…';$('pw-err').textContent='';
+  fetch('data.enc.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('load');return r.json();})
+    .then(function(box){return decrypt(pass,box).catch(function(){throw new Error('pw');});})
+    .then(function(d){$('pw').value='';render(d);})
+    .catch(function(e){$('pw-err').textContent=e.message==='pw'?'Wrong password. Try again.':'Could not load the data. Refresh the page.';})
+    .then(function(){btn.disabled=false;btn.textContent='Unlock';});
+}
+$('unlock').onclick=unlock;
+$('pw').onkeydown=function(e){if(e.key==='Enter')unlock();};
+$('relock').onclick=function(){D=null;['ov-kpis','ov-myn','ov-shp','ov-alerts','ov-best','ov-infl','my-kpis','my-chips','my-rows','my-paid','sh-kpis','sh-rows','st-kpis','st-chips','st-grid'].forEach(function(id){$(id).replaceChildren();});$('app').hidden=true;$('lock').hidden=false;$('pw').focus();};
+$('pw').focus();
+})();
+</script>
+</body>
+</html>
