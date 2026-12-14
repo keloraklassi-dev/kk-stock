@@ -122,8 +122,10 @@ footer{font-size:12px;color:var(--sub);margin-top:24px;line-height:1.6}
     <div class="tools"><div id="my-chips" class="tools" style="margin:0"></div><input type="search" id="my-search" placeholder="Search product or size"></div>
     <div class="scroll"><table><thead><tr><th>Date</th><th>Product</th><th>Size</th><th>Status</th><th class="r">Order value</th><th class="r">Payout</th><th>Payment</th></tr></thead><tbody id="my-rows"></tbody></table></div>
   </div>
-  <div class="card"><h3>Payments received from Myntra</h3><p class="note">Amounts Myntra settled on kept orders, by settlement date. Charges Myntra deducts for returns are not taken off here.</p>
-    <div class="scroll"><table><thead><tr><th>Date</th><th class="r">Amount</th></tr></thead><tbody id="my-paid"></tbody></table></div></div>
+  <div class="card"><h3>Payments still to come from Myntra</h3><p class="note">Delivered orders Myntra has not paid yet, with the date Myntra says it will pay. Orders still on the way are not counted until delivered.</p>
+    <div class="scroll"><table><thead><tr><th>Pay by</th><th>Status</th><th>Ordered</th><th>Product</th><th>Size</th><th class="r">Payout</th></tr></thead><tbody id="my-due"></tbody></table></div></div>
+  <div class="card"><h3>Payments received from Myntra</h3><p class="note">Checked against your bank receipts. “Myntra settled” is the order payout in the portal; “Received” is what reached the bank. The difference is what Myntra kept back for returns and reverse shipping.</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th class="r">Myntra settled</th><th class="r">Received</th><th class="r">Deducted</th></tr></thead><tbody id="my-paid"></tbody></table></div></div>
 </section>
 
 <section id="shopify" hidden>
@@ -152,7 +154,9 @@ function kpi(box,items){fill(box,items.map(function(k){var d=el('div','kpi'+(k.c
 function sold(o){return ['Returned','Returned to origin','Cancelled'].indexOf(o[4])<0;}
 function sum(list,f){return list.reduce(function(s,x){return s+(f(x)||0);},0);}
 function qty(p){return Object.keys(p[3]).map(function(k){return p[3][k];});}
-var PILL={'Delivered':'p-ok','Exchange':'p-vio','Returned':'p-bad','Returned to origin':'p-bad','Cancelled':'p-bad','On the way':'p-info','Settled':'p-ok','Pending':'p-grey','Reversed':'p-bad'};
+var PILL={'Delivered':'p-ok','Exchange':'p-vio','Returned':'p-bad','Returned to origin':'p-bad','Cancelled':'p-bad','On the way':'p-info','Settled':'p-ok','Pending':'p-grey','Reversed':'p-bad','No payout':'p-grey','Overdue':'p-bad','Due this week':'p-warn','Upcoming':'p-info'};
+function today(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});}
+function dueTag(x){var t=today();if(x[5]<t)return 'Overdue';var d=(Date.parse(x[5])-Date.parse(t))/864e5;return d<=7?'Due this week':'Upcoming';}
 function pill(t,cls){return el('span','pill '+(cls||PILL[t]||'p-grey'),t);}
 
 function calc(){
@@ -160,6 +164,10 @@ function calc(){
   D.c={
     m:{orders:m.length,sold:ms.length,value:sum(ms,function(o){return o[5];}),payout:sum(ms,function(o){return o[6];}),
        received:sum(D.myntraPaid,function(p){return p[1];}),
+       settled:sum(D.myntraPaid,function(p){return p[2]||p[1];}),
+       due:sum(D.myntraDue||[],function(x){return x[4];}),
+       overdue:sum((D.myntraDue||[]).filter(function(x){return x[5]<today();}),function(x){return x[4];}),
+       dueN:(D.myntraDue||[]).length,
        exchange:m.filter(function(o){return o[4]==='Exchange';}).length,
        returned:m.filter(function(o){return !sold(o);}).length,
        transit:m.filter(function(o){return o[4]==='On the way';}).length},
@@ -201,9 +209,10 @@ function myntra(){
     {l:'Exchanges',v:String(c.exchange),s:'size or product swapped'},
     {l:'Returned / cancelled',v:String(c.returned),s:'includes returned to origin'},
     {l:'Order value',v:INR(c.value),s:'delivered orders, seller price'},
-    {l:'Expected payout',v:INR(c.payout),s:'after Myntra fees'},
-    {l:'Received',v:INR(c.received),s:'settled on kept orders'},
-    {l:'Still to receive',v:INR(Math.max(c.payout-c.received,0)),s:'expected payout minus received'}
+    {l:'Received in bank',v:INR(c.received),s:D.myntraPaid.length+' payments from Myntra',c:'myn'},
+    {l:'Still to receive',v:INR(c.due),s:c.dueN+' delivered orders not paid yet',c:'myn'},
+    {l:'Overdue',v:INR(c.overdue),s:'past the date Myntra promised'},
+    {l:'Taken off for returns',v:INR(Math.max(c.settled-c.received,0)),s:'Myntra settled minus bank received'}
   ]);
   var n={All:D.myntra.length};
   D.myntra.forEach(function(o){n[o[4]]=(n[o[4]]||0)+1;});
@@ -212,8 +221,12 @@ function myntra(){
   var rows=D.myntra.slice().reverse().filter(function(o){return (state.myn==='All'||o[4]===state.myn)&&(!q||(o[3]+' '+o[2]).toLowerCase().indexOf(q)>=0);});
   if(!rows.length){var tr=el('tr'),td=el('td','empty','No orders match.');td.colSpan=7;tr.append(td);fill($('my-rows'),[tr]);}
   else fill($('my-rows'),rows.map(function(o){var tr=el('tr'),s=el('td'),p=el('td');s.append(pill(o[4]));p.append(pill(o[7]));tr.append(el('td',null,o[0]),el('td',null,o[3]),el('td',null,o[2]),s,el('td','r',o[5]?INR(o[5]):'—'),el('td','r',o[6]?INR(o[6]):'—'),p);return tr;}));
-  var pr=D.myntraPaid.slice().reverse().map(function(p){var tr=el('tr');tr.append(el('td',null,p[0]),el('td','r',INR(p[1])));return tr;});
-  var tot=el('tr');tot.style.fontWeight='700';tot.append(el('td',null,'Total received'),el('td','r',INR(c.received)));pr.push(tot);
+  function rs(n){return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  var pr=D.myntraPaid.slice().reverse().map(function(p){var tr=el('tr'),g=Math.round(((p[2]||p[1])-p[1])*100)/100,dc=el('td','r');dc.append(g>=1?pill('−'+rs(g),'p-warn'):el('span','sku','—'));tr.append(el('td',null,p[0]),el('td','r',rs(p[2]||p[1])),el('td','r',rs(p[1])),dc);return tr;});
+  var tot=el('tr');tot.style.fontWeight='700';tot.append(el('td',null,'Total'),el('td','r',rs(c.settled)),el('td','r',rs(c.received)),el('td','r',rs(c.settled-c.received)));pr.push(tot);
+  var du=(D.myntraDue||[]).map(function(x){var tr=el('tr'),s=el('td'),t=dueTag(x);s.append(pill(t));tr.append(el('td',null,x[0]),s,el('td',null,x[1]),el('td',null,x[2]+(x[6]?' ('+x[6]+')':'')),el('td',null,x[3]),el('td','r',rs(x[4])));return tr;});
+  var dt=el('tr');dt.style.fontWeight='700';var dl=el('td',null,'Total still to receive');dl.colSpan=5;dt.append(dl,el('td','r',rs(c.due)));du.push(dt);
+  fill($('my-due'),du);
   fill($('my-paid'),pr);
 }
 
@@ -287,7 +300,7 @@ function unlock(){
 }
 $('unlock').onclick=unlock;
 $('pw').onkeydown=function(e){if(e.key==='Enter')unlock();};
-$('relock').onclick=function(){D=null;['ov-kpis','ov-myn','ov-shp','ov-alerts','ov-best','ov-infl','my-kpis','my-chips','my-rows','my-paid','sh-kpis','sh-rows','st-kpis','st-chips','st-grid'].forEach(function(id){$(id).replaceChildren();});$('app').hidden=true;$('lock').hidden=false;$('pw').focus();};
+$('relock').onclick=function(){D=null;['ov-kpis','ov-myn','ov-shp','ov-alerts','ov-best','ov-infl','my-kpis','my-chips','my-rows','my-due','my-paid','sh-kpis','sh-rows','st-kpis','st-chips','st-grid'].forEach(function(id){$(id).replaceChildren();});$('app').hidden=true;$('lock').hidden=false;$('pw').focus();};
 $('pw').focus();
 })();
 </script>
