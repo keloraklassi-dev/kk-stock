@@ -138,14 +138,18 @@ footer{font-size:12px;color:var(--sub);margin-top:24px;line-height:1.6}
   <div class="kpis" id="st-kpis"></div>
   <div class="card"><h3>Stock by product</h3><p class="note">Green 3+ pieces · amber 1–2 · red sold out.</p>
     <div class="tools" id="st-chips"></div><div class="grid" id="st-grid"></div></div>
+  <div class="card"><h3>Every piece sent out for Myntra</h3><p class="note">Each piece packed in your warehouse for Myntra, newest first, read from your Myntra seller panel. “Taken off stock” means it is counted out of Shopify stock; “Back in stock” means it came back and was added again. Exchanged pieces stay counted out until the old piece reaches you.</p>
+    <div class="kpis" id="st-dkpis" style="margin-bottom:12px"></div>
+    <div class="tools"><div id="st-dchips" class="tools" style="margin:0"></div><input type="search" id="st-dsearch" placeholder="Search product, size or SKU"></div>
+    <div class="scroll scrolly"><table><thead><tr><th>Packed</th><th>Shipped</th><th>Product</th><th>Size</th><th>SKU</th><th>Status</th><th>Stock</th></tr></thead><tbody id="st-disp"></tbody></table></div></div>
 </section>
 
-<footer>Private, view-only Kelora Klassi dashboard. Courier tracking numbers and order IDs are never stored here. Stock and Shopify orders come from Shopify; Myntra orders and payments come from the Myntra partner portal; influencer gifts come from the orders sheet.</footer>
+<footer>Private, view-only Kelora Klassi dashboard. Courier tracking numbers and order IDs are never stored here. Stock and Shopify orders come from Shopify; Myntra orders, dispatches, returns and payments come from the Myntra seller panel and partner portal; influencer gifts come from the orders sheet.</footer>
 </div>
 
 <script>
 (function(){
-var D=null, state={myn:'All',q:'',stock:'All'};
+var D=null, state={myn:'All',q:'',stock:'All',dq:'',df:'All'};
 function INR(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
 function $(id){return document.getElementById(id);}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -264,6 +268,18 @@ function stock(){
   }));
 }
 
+function dispatch(){
+  var L=D.dispatch||[];
+  var out=L.filter(function(x){return x[6];}).length, back=L.filter(function(x){return /back in stock/.test(x[5]);}).length, exch=L.filter(function(x){return /old piece coming back/.test(x[5]);}).length, pend=L.filter(function(x){return /^Packed/.test(x[5]);}).length;
+  kpi($('st-dkpis'),[{l:'Pieces sent out',v:String(L.length),s:'all Myntra dispatches'},{l:'Counted off stock',v:String(out),s:'sold or on the way'},{l:'Back in stock',v:String(back),s:'returns and returned to origin'},{l:'Exchanges pending',v:String(exch),s:'old piece coming back'},{l:'Packed, not shipped',v:String(pend),s:'waiting for courier'}]);
+  var groups=[['All',function(){return true;}],['Packed',function(x){return /^Packed/.test(x[5]);}],['On the way',function(x){return /^Shipped|replacement/.test(x[5]);}],['Delivered',function(x){return x[5]==='Delivered';}],['Exchanges',function(x){return /xchange/.test(x[5]);}],['Back in stock',function(x){return /back in stock/.test(x[5]);}],['Cancelled',function(x){return x[5]==='Cancelled';}]];
+  fill($('st-dchips'),groups.map(function(g){var n=L.filter(g[1]).length;var b=el('button','chip',g[0]);b.type='button';b.setAttribute('aria-pressed',state.df===g[0]?'true':'false');b.append(el('span','n',String(n)));b.onclick=function(){state.df=g[0];dispatch();};return b;}));
+  var fn=groups.filter(function(g){return g[0]===state.df;})[0][1], q=state.dq.toLowerCase();
+  var rows=L.filter(function(x){return fn(x)&&(!q||(x[2]+' '+x[3]+' '+x[4]).toLowerCase().indexOf(q)>=0);});
+  if(!rows.length){var tr=el('tr'),td=el('td','empty','Nothing matches.');td.colSpan=7;tr.append(td);fill($('st-disp'),[tr]);return;}
+  fill($('st-disp'),rows.map(function(x){var tr=el('tr'),s=el('td'),k=el('td');var c=/back in stock/.test(x[5])?'p-ok':x[5]==='Cancelled'?'p-grey':/old piece/.test(x[5])?'p-vio':/^Packed/.test(x[5])?'p-warn':x[5]==='Delivered'?'p-ok':'p-info';s.append(pill(x[5],c));k.append(pill(x[6]?'Taken off stock':'Back in stock',x[6]?'p-grey':'p-ok'));tr.append(el('td',null,x[0]),el('td',null,x[1]||'—'),el('td',null,x[2]),el('td',null,x[3]),el('td','sku',x[4]),s,k);return tr;}));
+}
+
 function show(tab){
   document.querySelectorAll('nav button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false');});
   document.querySelectorAll('section').forEach(function(s){s.hidden=s.id!==tab;});
@@ -273,6 +289,7 @@ function show(tab){
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){show(b.dataset.tab);};});
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go);};});
 $('my-search').oninput=function(e){state.q=e.target.value;if(D)myntra();};
+$('st-dsearch').oninput=function(e){state.dq=e.target.value;if(D)dispatch();};
 
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
 function decrypt(pass,box){
@@ -284,7 +301,7 @@ function decrypt(pass,box){
 function render(d){
   D=d;calc();
   $('updated').textContent=new Date(d.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' IST';
-  overview();myntra();shopify();stock();
+  overview();myntra();shopify();stock();dispatch();
   $('lock').hidden=true;$('app').hidden=false;
   var h=location.hash.slice(1);if(['myntra','shopify','stock'].indexOf(h)>=0)show(h);
 }
@@ -300,7 +317,7 @@ function unlock(){
 }
 $('unlock').onclick=unlock;
 $('pw').onkeydown=function(e){if(e.key==='Enter')unlock();};
-$('relock').onclick=function(){D=null;['ov-kpis','ov-myn','ov-shp','ov-alerts','ov-best','ov-infl','my-kpis','my-chips','my-rows','my-due','my-paid','sh-kpis','sh-rows','st-kpis','st-chips','st-grid'].forEach(function(id){$(id).replaceChildren();});$('app').hidden=true;$('lock').hidden=false;$('pw').focus();};
+$('relock').onclick=function(){D=null;['ov-kpis','ov-myn','ov-shp','ov-alerts','ov-best','ov-infl','my-kpis','my-chips','my-rows','my-due','my-paid','sh-kpis','sh-rows','st-kpis','st-chips','st-grid','st-dkpis','st-dchips','st-disp'].forEach(function(id){$(id).replaceChildren();});$('app').hidden=true;$('lock').hidden=false;$('pw').focus();};
 $('pw').focus();
 })();
 </script>
